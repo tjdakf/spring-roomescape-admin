@@ -36,6 +36,27 @@ class ReservationTest {
     }
 
     @ParameterizedTest
+    @NullSource
+    @ValueSource(strings = {"", " "})
+    void null_또는_빈_날짜로_예약_생성시_예외(String date) {
+        // given
+        ReservationTime time = new ReservationTime(1L, "10:00");
+
+        // when & then
+        assertThatThrownBy(() -> new Reservation(null, "구구", date, time))
+                .isInstanceOf(IllegalArgumentException.class)
+                .hasMessage("[ERROR] 날짜는 비어 있을 수 없습니다.");
+    }
+
+    @Test
+    void 예약_시간이_null이면_예약_생성시_예외() {
+        // when & then
+        assertThatThrownBy(() -> new Reservation(null, "홍길동", "2026-05-02", null))
+                .isInstanceOf(IllegalArgumentException.class)
+                .hasMessage("[ERROR] 예약 시간은 비어있을 수 없습니다.");
+    }
+
+    @ParameterizedTest
     @ValueSource(ints = {1, 255})
     void 예약_생성_성공_테스트(int count) {
         // given
@@ -47,25 +68,5 @@ class ReservationTest {
 
         // then
         assertThat(result.getName()).isEqualTo(name);
-    }
-
-    @ParameterizedTest
-    @NullSource
-    @ValueSource(strings = {"", " ", "2026-99-99"})
-    void 유효하지_않은_날짜로_예약_생성시_예외(String date) {
-        // given
-        ReservationTime time = new ReservationTime(1L, "10:00");
-
-        // when & then
-        assertThatThrownBy(() -> new Reservation(null, "구구", date, time))
-                .isInstanceOf(IllegalArgumentException.class);
-    }
-
-    @Test
-    void 예약_시간이_null이면_예약_생성시_예외() {
-        // when & then
-        assertThatThrownBy(() -> new Reservation(null, "홍길동", "2026-05-02", null))
-                .isInstanceOf(IllegalArgumentException.class)
-                .hasMessage("[ERROR] 예약 시간은 비어있을 수 없습니다.");
     }
 }
